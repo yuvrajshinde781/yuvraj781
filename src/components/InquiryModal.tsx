@@ -16,12 +16,7 @@ const SERVICE_OPTIONS = [
   'Monthly Thumbnail Retainer',
 ];
 
-const BUDGET_OPTIONS = [
-  'Starter ($50 – $150)',
-  'Project ($150 – $500)',
-  'Campaign ($500 – $1,200)',
-  'Monthly Retainer ($1,200+)',
-];
+const BUDGET_OPTIONS = ['$10', '$12', '$15', '$18', '$20'];
 
 export const InquiryModal: React.FC<InquiryModalProps> = ({
   isOpen,
@@ -32,7 +27,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [service, setService] = useState(SERVICE_OPTIONS[0]);
-  const [budget, setBudget] = useState(BUDGET_OPTIONS[1]);
+  const [budget, setBudget] = useState('$15');
   const [timeline, setTimeline] = useState('This week');
   const [message, setMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
