@@ -4,8 +4,6 @@ import {
   ArrowRight,
   Maximize2,
   Smartphone,
-  Trash2,
-  Upload,
   X,
 } from 'lucide-react';
 import type { PortfolioItem } from '../data/portfolioData';
@@ -17,8 +15,6 @@ interface LightboxModalProps {
   onPrev: () => void;
   onNext: () => void;
   hasMultiple: boolean;
-  onReplaceThumbnail: (item: PortfolioItem) => void;
-  onDeleteItem: (item: PortfolioItem) => void;
   onBookSimilar: (item: PortfolioItem) => void;
 }
 
@@ -28,8 +24,6 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
   onPrev,
   onNext,
   hasMultiple,
-  onReplaceThumbnail,
-  onDeleteItem,
   onBookSimilar,
 }) => {
   const [previewMode, setPreviewMode] = useState<'full' | 'feed'>('full');
@@ -251,27 +245,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
               Book Similar Work
             </button>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => onReplaceThumbnail(item)}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[#F4F4F5] text-xs font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2B705]"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                Replace Thumbnail
-              </button>
-
-              {item.isCustom && (
-                <button
-                  type="button"
-                  onClick={() => onDeleteItem(item)}
-                  aria-label="Remove custom project"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-white/5 hover:bg-red-500/15 border border-white/10 hover:border-red-500/40 text-[#A1A1AA] hover:text-red-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              )}
-            </div>
+            <p className="text-xs text-[#71717A] text-center">Portfolio artwork is managed by the owner.</p>
           </div>
         </div>
       </div>
