@@ -6,8 +6,6 @@ import {
   Copy,
   Download,
   Mail,
-  RotateCcw,
-  Upload,
 } from 'lucide-react';
 import { AnimatedThumbnailCard } from './components/AnimatedThumbnailCard';
 import { ArtworkRenderer } from './components/ArtworkRenderer';
@@ -15,7 +13,6 @@ import { HeroThumbnailStage } from './components/HeroThumbnailStage';
 import { InquiryModal } from './components/InquiryModal';
 import { LightboxModal } from './components/LightboxModal';
 import { PrintPortfolioDeck } from './components/PrintPortfolioDeck';
-import { UploadWorkModal } from './components/UploadWorkModal';
 import {
   DESIGNER_PROFILE,
   HERO_REEL_IDS,
@@ -60,28 +57,12 @@ export default function App() {
   const [inquiries, setInquiries] = useState<ClientInquiry[]>(loadInquiries);
   const [activeCategory, setActiveCategory] = useState<'All' | WorkCategory>('All');
   const [lightboxItemId, setLightboxItemId] = useState<string | null>(null);
-  const [uploadOpen, setUploadOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<PortfolioItem | null>(null);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [inquiryService, setInquiryService] = useState<string | undefined>(undefined);
   const [expandedService, setExpandedService] = useState<string | null>('01');
   const [emailCopied, setEmailCopied] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [studioImageFailed, setStudioImageFailed] = useState(false);
-
-  const hasCustomChanges = useMemo(() => {
-    if (items.length !== INITIAL_PORTFOLIO_ITEMS.length) return true;
-    return items.some((item, idx) => {
-      const base = INITIAL_PORTFOLIO_ITEMS[idx];
-      return (
-        !base ||
-        item.id !== base.id ||
-        item.imageUrl !== base.imageUrl ||
-        item.title !== base.title ||
-        item.isCustom
-      );
-    });
-  }, [items]);
 
   const heroItems = useMemo(() => {
     const preferred = HERO_REEL_IDS.map((id) =>
@@ -149,37 +130,6 @@ export default function App() {
     setInquiryOpen(true);
   };
 
-  const handleSaveWork = (savedItem: PortfolioItem, isReplacement: boolean) => {
-    setItems((prev) => {
-      if (isReplacement) {
-        return prev.map((existing) =>
-          existing.id === savedItem.id ? savedItem : existing,
-        );
-      }
-      return [savedItem, ...prev];
-    });
-    if (!isReplacement) {
-      setActiveCategory('All');
-    }
-    setToastMessage(
-      isReplacement
-        ? 'Thumbnail updated in your gallery.'
-        : 'New thumbnail added to your portfolio.',
-    );
-  };
-
-  const handleDeleteCustomItem = (target: PortfolioItem) => {
-    setItems((prev) => prev.filter((item) => item.id !== target.id));
-    setLightboxItemId(null);
-    setToastMessage('Removed item from portfolio.');
-  };
-
-  const handleResetGallery = () => {
-    setItems(INITIAL_PORTFOLIO_ITEMS);
-    setActiveCategory('All');
-    setToastMessage('Restored featured thumbnails.');
-  };
-
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(DESIGNER_PROFILE.email);
@@ -205,7 +155,6 @@ export default function App() {
 
   const handleExportPdf = () => {
     setLightboxItemId(null);
-    setUploadOpen(false);
     setInquiryOpen(false);
     setToastMessage('Opening print dialog — choose "Save as PDF".');
     window.setTimeout(() => {
@@ -405,16 +354,6 @@ export default function App() {
 
             {/* Workspace Toolbar */}
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              {hasCustomChanges && (
-                <button
-                  type="button"
-                  onClick={handleResetGallery}
-                  className="inline-flex items-center gap-1.5 py-2 px-3.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors whitespace-nowrap shrink-0"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Restore Featured
-                </button>
-              )}
               <button
                 type="button"
                 onClick={handleExportPdf}
@@ -422,17 +361,6 @@ export default function App() {
               >
                 <Download className="w-3.5 h-3.5 text-[#F2B705]" />
                 Download PDF
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingItem(null);
-                  setUploadOpen(true);
-                }}
-                className="inline-flex items-center gap-2 py-2 px-4 rounded-lg bg-[#17171D] hover:bg-[#1F1F27] border border-white/15 hover:border-[#F2B705]/60 text-xs font-semibold text-[#F4F4F5] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2B705]"
-              >
-                <Upload className="w-3.5 h-3.5 text-[#F2B705]" />
-                Add Thumbnail
               </button>
             </div>
           </div>
@@ -473,7 +401,7 @@ export default function App() {
                 No projects in {activeCategory} yet
               </p>
               <p className="text-sm text-[#A1A1AA]">
-                Upload a thumbnail or switch back to view all featured work.
+Switch back to view all featured work.
               </p>
               <button
                 type="button"
@@ -823,27 +751,10 @@ export default function App() {
         onPrev={handlePrevLightbox}
         onNext={handleNextLightbox}
         hasMultiple={items.length > 1}
-        onReplaceThumbnail={(item) => {
-          setLightboxItemId(null);
-          setEditingItem(item);
-          setUploadOpen(true);
-        }}
-        onDeleteItem={handleDeleteCustomItem}
         onBookSimilar={(item) => {
           setLightboxItemId(null);
           openInquiry(item.category);
         }}
-      />
-
-      {/* Upload / Replace Thumbnail Modal */}
-      <UploadWorkModal
-        isOpen={uploadOpen}
-        editingItem={editingItem}
-        onClose={() => {
-          setUploadOpen(false);
-          setEditingItem(null);
-        }}
-        onSave={handleSaveWork}
       />
 
       {/* Project Inquiry Modal */}
